@@ -15,7 +15,7 @@ Tapping a ring opens its detail screen (Recovery contributors, Strain heart-rate
 
 ## Run it on your iPhone
 
-You need Node.js 20+ on a computer, and the **Expo Go** app on your iPhone (from the App Store). This project uses Expo SDK 54, which is the version the App Store Expo Go supports.
+You need Node.js 22.13 or newer on a computer, and the **Expo Go** app on your iPhone (from the App Store). This project uses Expo SDK 58, the version the App Store Expo Go supports. If Expo Go says the project is incompatible, update Expo Go from the App Store.
 
 ```bash
 git clone https://github.com/Ananthakrishna24/expo-health-track
