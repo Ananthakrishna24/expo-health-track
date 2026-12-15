@@ -15,6 +15,7 @@ export function MoreScreen() {
   const [url, setUrl] = useState('');
   const [token, setToken] = useState('');
   const [saved, setSaved] = useState(false);
+  const [check, setCheck] = useState<string | null>(null);
 
   useEffect(() => {
     loadCoachSettings().then((s) => {
@@ -27,6 +28,25 @@ export function MoreScreen() {
     await saveCoachSettings({ serverUrl: url, appToken: token });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
+  }
+
+  async function testConnection() {
+    await saveCoachSettings({ serverUrl: url, appToken: token });
+    setCheck('Checking...');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const res = await fetch(`${url.trim().replace(/\/+$/, '')}/health`, {
+        headers: { authorization: `Bearer ${token.trim()}` },
+        signal: controller.signal,
+      });
+      const body = await res.json();
+      setCheck(body.tokenOk ? 'Connected. The coach is ready.' : 'Server found, but the app token does not match.');
+    } catch {
+      setCheck('Could not reach the server. Check it is running, the address is right and both devices are on the same Wi-Fi.');
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   const exportAvailable = hasBundledExport();
@@ -56,7 +76,7 @@ export function MoreScreen() {
           style={styles.input}
           value={url}
           onChangeText={setUrl}
-          placeholder="https://your-server.example.com"
+          placeholder="http://192.168.1.20:8787"
           placeholderTextColor={colors.textMuted}
           autoCapitalize="none"
           autoCorrect={false}
@@ -76,6 +96,10 @@ export function MoreScreen() {
         <Pressable style={styles.btn} onPress={save}>
           <Text style={styles.btnText}>{saved ? 'Saved' : 'Save'}</Text>
         </Pressable>
+        <Pressable style={[styles.btn, styles.btnSecondary]} onPress={testConnection}>
+          <Text style={[styles.btnText, styles.btnSecondaryText]}>Test connection</Text>
+        </Pressable>
+        {check ? <Text style={styles.small}>{check}</Text> : null}
       </Card>
 
       <Card title="About the scores" onPress={() => navigation.navigate('About')}>
@@ -108,4 +132,6 @@ const styles = StyleSheet.create({
   input: { backgroundColor: colors.cardRaised, color: colors.text, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
   btn: { marginTop: spacing.md, backgroundColor: colors.green, borderRadius: 10, paddingVertical: 11, alignItems: 'center' },
   btnText: { color: '#06150D', fontWeight: '700' },
+  btnSecondary: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border, marginTop: spacing.sm },
+  btnSecondaryText: { color: colors.text },
 });

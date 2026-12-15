@@ -1,4 +1,5 @@
 import http from 'node:http';
+import os from 'node:os';
 import Anthropic from '@anthropic-ai/sdk';
 import { TOOLS, systemPrompt } from './tools.js';
 
@@ -16,7 +17,16 @@ import { TOOLS, systemPrompt } from './tools.js';
  *   APP_TOKEN           a long random string; the app must send it, so
  *                       nobody else can use your key
  *   PORT                defaults to 8787
+ *
+ * Put them in server/.env (see .env.example) or set them in the terminal.
  */
+
+// Read server/.env if it exists, so you don't have to type the variables each time.
+try {
+  process.loadEnvFile('.env');
+} catch {
+  // no .env file: use the variables already set in the terminal
+}
 
 const PORT = Number(process.env.PORT ?? 8787);
 const APP_TOKEN = process.env.APP_TOKEN ?? '';
@@ -47,7 +57,10 @@ async function readJson(req: http.IncomingMessage): Promise<any> {
 }
 
 const server = http.createServer(async (req, res) => {
-  if (req.method === 'GET' && req.url === '/health') return send(res, 200, { ok: true });
+  if (req.method === 'GET' && req.url === '/health') {
+    // Lets the app check that it can reach the server and that its token matches.
+    return send(res, 200, { ok: true, tokenOk: req.headers.authorization === `Bearer ${APP_TOKEN}` });
+  }
   if (req.method !== 'POST' || req.url !== '/chat') return send(res, 404, { error: 'Not found' });
   if (req.headers.authorization !== `Bearer ${APP_TOKEN}`) return send(res, 401, { error: 'Unauthorized' });
 
@@ -94,4 +107,12 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`Coach server listening on port ${PORT}`));
+server.listen(PORT, () => {
+  console.log(`Coach server listening on port ${PORT}`);
+  // Print this computer's Wi-Fi addresses, so you know what to type in the app.
+  for (const list of Object.values(os.networkInterfaces())) {
+    for (const a of list ?? []) {
+      if (a.family === 'IPv4' && !a.internal) console.log(`  In the app, use: http://${a.address}:${PORT}`);
+    }
+  }
+});

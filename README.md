@@ -42,15 +42,14 @@ The app reads data through one interface (`src/data/HealthDataSource.ts`), so th
 
 ## Coach (AI chat)
 
-The coach uses the Claude API. The API key must never be in the app, so a tiny server in `server/` holds it and forwards requests. The data tools run on the phone, so your health data is only sent to the model when the coach needs it to answer.
+The coach uses the Claude API. The API key must never be in the app, so a tiny server in `server/` holds it and runs on your computer. The data tools run on the phone, so your health data is only sent to the model when the coach needs it to answer.
 
-```bash
-cd server
-npm install
-ANTHROPIC_API_KEY=sk-ant-... APP_TOKEN=pick-a-long-random-string npm start
-```
+1. Once: `npm run coach:setup`
+2. Once: copy `server/.env.example` to `server/.env`. Put your Claude API key in `ANTHROPIC_API_KEY` (or leave it empty and run `ant auth login` instead), and set `APP_TOKEN` to any long random string.
+3. Each time: run `npm run coach` in a second terminal, next to `npm start`. It prints the address to use, like `http://192.168.1.20:8787`.
+4. In the app open **More → Coach server**. The address is usually filled in already. Type the same `APP_TOKEN`, tap **Save**, then **Test connection**.
 
-Then in the app open **More → Coach server**, enter the server address (for example `http://192.168.1.20:8787` on your Wi‑Fi, or a hosted URL) and the same `APP_TOKEN`.
+The coach works while your computer is on and the phone is on the same Wi‑Fi. If the test can't reach the server, allow Node through your computer's firewall when it asks.
 
 The server uses `claude-opus-5-5` with a server-side fallback model enabled, so a request that the main model declines is retried on a fallback model automatically.
 

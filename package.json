@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "ios": "expo start --ios",
     "android": "expo start --android",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "coach:setup": "npm --prefix server install",
+    "coach": "npm --prefix server start"
   },
   "dependencies": {
     "@expo/metro-runtime": "~6.1.2",
